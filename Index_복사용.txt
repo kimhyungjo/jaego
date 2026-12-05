@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --bg:#0f0d0b; --card:#1c1916; --line:#2e2924; --cream:#f3e6c4; --muted:#9a8f7e;
+    --gold:#c9a14a; --red:#e0584a; --orange:#f0a030; --green:#5fbf7a; --btn:#2a2520;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input,select{font:inherit;color:var(--cream);background:#111;border:1px solid var(--line);border-radius:10px;padding:12px;width:100%}
+  .hide{display:none!important}
+
+  /* 로그인 */
+  #login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px;gap:14px;max-width:420px;margin:0 auto}
+  #login h1{margin:0 0 4px;font-size:26px;color:var(--gold);letter-spacing:-.5px}
+  #login p{margin:0 0 10px;color:var(--muted)}
+  .primary{background:var(--gold);color:#111;font-weight:700;border-radius:12px;padding:14px}
+  .err{color:var(--red);min-height:20px;font-size:14px}
+
+  /* 상단 */
+  header{position:sticky;top:0;z-index:5;background:rgba(15,13,11,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 14px 10px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .title{font-weight:800;color:var(--gold);font-size:18px}
+  .who{font-size:12px;color:var(--muted)}
+  .iconbtn{background:var(--btn);border-radius:10px;padding:8px 11px;font-size:14px}
+  .search{margin-top:10px}
+  .recent{margin-top:8px;font-size:11px;line-height:1.55;color:var(--muted);background:#15120f;border-radius:10px;padding:6px 9px}
+  .recent b{color:var(--cream);font-weight:600}
+  .recent .t{color:var(--gold);margin-right:4px}
+  .recent{display:flex;align-items:center;gap:8px}
+  .recent .lines{flex:1;min-width:0}
+  .recent .r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logbtn{flex:none;background:var(--btn);color:var(--gold);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700}
+  .chips{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+  .chip{flex:none;padding:7px 13px;border-radius:999px;background:var(--btn);font-size:14px;color:var(--muted)}
+  .chip.on{background:var(--cream);color:#111;font-weight:700}
+
+  /* 표 머리 */
+  .colhead{display:grid;grid-template-columns:1fr 104px 104px;gap:6px;padding:8px 14px 4px;font-size:12px;color:var(--muted);text-align:center}
+  .colhead div:first-child{text-align:left}
+  main{padding:0 10px 90px}
+  .item{display:grid;grid-template-columns:1fr 104px 104px;gap:6px;align-items:center;background:var(--card);border-radius:14px;padding:10px 8px 10px 12px;position:relative;z-index:1;transition:transform .2s}
+  .swrap{position:relative;margin-bottom:7px;border-radius:14px;overflow:hidden}
+  .swrap .del{position:absolute;inset:0;background:var(--red);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;border-radius:14px}
+  .admin .item{touch-action:pan-y}
+  .item.drag{transition:none}
+  .name{font-weight:700;font-size:15px;line-height:1.25;word-break:keep-all}
+  .name.zero{color:var(--red)}
+  .name.one{color:var(--orange)}
+  .meta{font-size:11px;color:var(--muted);margin-top:3px}
+  .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;background:#2b2620;color:var(--gold);margin-right:4px}
+  .total{color:var(--cream)}
+  .qbox{display:flex;align-items:center;justify-content:space-between;background:#13110f;border-radius:11px;padding:3px}
+  .qbox button.pm{width:30px;height:36px;border-radius:9px;background:var(--btn);font-size:20px;line-height:1}
+  .qbox button.pm:active{background:var(--gold);color:#111}
+  .qbox .q{flex:1;text-align:center;font-size:19px;font-weight:800;padding:4px 0}
+  .qbox.ro{justify-content:center}
+  .qbox.ro button.pm{display:none}
+  .c0 .q{color:var(--red)}
+  .c1 .q{color:var(--orange)}
+  .c2 .q{color:var(--green)}
+  .saving .q{opacity:.5}
+  .empty{color:var(--muted);text-align:center;padding:40px 0}
+  .admin .colhead,.admin .item{grid-template-columns:1fr 104px 104px 30px}
+  .handle{align-self:stretch;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;color:var(--muted);font-size:22px;margin:-10px -8px -10px 0;border-radius:0 14px 14px 0;user-select:none;-webkit-user-select:none}
+  .handle.off{opacity:.2}
+  .swrap.lift{z-index:10;overflow:visible}
+  .swrap.lift .item{box-shadow:0 10px 30px rgba(0,0,0,.7),0 0 0 2px var(--gold);transform:scale(1.02)}
+  .swrap.lift .del{display:none}
+  .swrap.shift{transition:transform .18s}
+  body.dragging{user-select:none;-webkit-user-select:none}
+  .addrow{display:block;width:100%;border:1.5px dashed #4a4136;border-radius:14px;padding:16px;color:var(--gold);font-weight:700;font-size:16px;margin-top:4px}
+
+  /* 하단 상태 */
+  .status{position:fixed;left:0;right:0;bottom:0;background:rgba(15,13,11,.96);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+
+  /* 시트(모달) */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end}
+  .sheet{background:#1a1714;width:100%;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet h3{margin:0 0 12px;color:var(--gold)}
+  .row{display:flex;gap:8px;margin-bottom:10px}
+  .row>*{flex:1}
+  label{font-size:12px;color:var(--muted);display:block;margin:0 0 4px}
+  .btns{display:flex;gap:8px;margin-top:6px}
+  .btns button{flex:1;padding:13px;border-radius:12px;background:var(--btn)}
+  .btns button.primary{background:var(--gold);color:#111;font-weight:700}
+  .btns button.primary.dim{background:#4a4136;color:#8d826f}
+  .btns button.primary:disabled{opacity:.6}
+  .danger{color:var(--red)!important}
+  .menuitem{display:block;width:100%;text-align:left;padding:15px 6px;border-bottom:1px solid var(--line)}
+  .log{padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .log small{color:var(--muted)}
+  .up{color:var(--green)} .down{color:var(--red)}
+  #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- 로그인 화면 -->
+<section id="login">
+  <img src="data:image/jpeg;base64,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" alt="" style="width:110px;height:110px;align-self:center;border-radius:26px;box-shadow:0 6px 24px rgba(0,0,0,.5)">
+  <h1 style="text-align:center">기네스 재고</h1>
+  <p style="text-align:center">기네스하우스 · 베이비기네스</p>
+  <div><label>이름</label><select id="lgName"><option value="">불러오는 중…</option></select></div>
+  <div><label>비밀번호</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="숫자 비밀번호"></div>
+  <button class="primary" id="lgBtn">로그인</button>
+  <div class="err" id="lgErr"></div>
+</section>
+
+<!-- 메인 화면 -->
+<section id="app" class="hide">
+  <header>
+    <div class="top">
+      <div>
+        <div class="title" style="display:flex;align-items:center;gap:8px"><img src="data:image/jpeg;base64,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" alt="" style="width:30px;height:30px;border-radius:8px">기네스 재고</div>
+        <div class="who" id="who"></div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="iconbtn" id="refreshBtn">새로고침</button>
+        <button class="iconbtn" id="menuBtn">메뉴</button>
+      </div>
+    </div>
+    <div class="recent" id="recent"></div>
+    <input class="search" id="search" type="search" placeholder="품목 검색">
+    <div class="chips" id="chips"></div>
+  </header>
+  <div class="colhead"><div>품목 · 합계</div><div id="h0">기네스하우스</div><div id="h1">베이비기네스</div><div class="hide" id="h2">순서</div></div>
+  <main id="list"></main>
+  <div class="status"><span><span class="dot" id="dot"></span><span id="stTime">-</span></span><span id="stCount"></span></div>
+</section>
+
+<div id="modal" class="overlay hide"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="hide"></div>
+
+<script>
+var S = { user:null, name:'', pin:'', data:null, filter:'전체', q:'', busy:0, timer:null };
+var FILTERS = ['전체','부족','양주','맥주','기타'];
+var CATS = ['양주','맥주','기타'];
+var $ = function(id){ return document.getElementById(id); };
+
+function api(fn){
+  var args = Array.prototype.slice.call(arguments,1);
+  return new Promise(function(res, rej){
+    var r = google.script.run.withSuccessHandler(res).withFailureHandler(function(e){ rej(e && e.message ? e.message : String(e)); });
+    r[fn].apply(r, args);
+  });
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.remove('hide'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.add('hide');},2600); }
+function fmt(n){ return (Math.round(n*100)/100).toString(); }
+
+// ---------- 로그인 ----------
+function initLogin(){
+  var saved = JSON.parse(localStorage.getItem('gh_login')||'null');
+  if(saved){ S.name=saved.name; S.pin=saved.pin; return enter(true); }
+  showLogin();
+}
+function showLogin(){
+  $('app').classList.add('hide'); $('login').classList.remove('hide');
+  api('staffNames').then(function(names){
+    $('lgName').innerHTML = '<option value="">이름 선택</option>' + names.map(function(n){return '<option>'+esc(n)+'</option>';}).join('');
+    if(S.name) $('lgName').value = S.name;
+  }).catch(function(e){ $('lgErr').textContent = e; });
+}
+$('lgBtn').onclick = function(){
+  S.name = $('lgName').value; S.pin = $('lgPin').value.trim();
+  if(!S.name || !S.pin){ $('lgErr').textContent='이름과 비밀번호를 입력해주세요.'; return; }
+  $('lgErr').textContent='확인 중…';
+  enter(false);
+};
+$('lgPin').addEventListener('keydown', function(e){ if(e.key==='Enter') $('lgBtn').click(); });
+
+function enter(auto){
+  api('getData', S.name, S.pin).then(function(d){
+    localStorage.setItem('gh_login', JSON.stringify({name:S.name, pin:S.pin}));
+    $('lgErr').textContent=''; $('lgPin').value='';
+    $('login').classList.add('hide'); $('app').classList.remove('hide');
+    apply(d);
+    startAuto();
+  }).catch(function(e){
+    localStorage.removeItem('gh_login');
+    showLogin();
+    $('lgErr').textContent = auto ? '다시 로그인해주세요. ('+e+')' : e;
+  });
+}
+function logout(){
+  localStorage.removeItem('gh_login'); S.pin=''; S.user=null; clearInterval(S.timer); closeModal(); showLogin();
+}
+
+// ---------- 데이터 ----------
+function apply(d){
+  S.data = d; S.user = d.user;
+  $('who').textContent = d.user.name + ' · ' + d.user.role + (d.user.role!=='관리자' && d.user.store!=='전체' ? ' ('+d.user.store+')' : '');
+  $('h0').textContent = d.stores[0]; $('h1').textContent = d.stores[1];
+  $('stTime').textContent = '실시간 · ' + d.time + ' 기준';
+  $('dot').style.background = 'var(--green)';
+  document.body.classList.toggle('admin', d.user.role==='관리자');
+  $('h2').classList.toggle('hide', d.user.role!=='관리자');
+  renderRecent(d.recent || []);
+  render();
+}
+function refresh(silent){
+  if(S.busy>0 || !S.user) return Promise.resolve();
+  return api('getData', S.name, S.pin).then(apply).catch(function(e){
+    $('dot').style.background='var(--red)'; if(!silent) toast(e);
+  });
+}
+function startAuto(){
+  clearInterval(S.timer);
+  S.timer = setInterval(function(){ if(!document.hidden && $('modal').classList.contains('hide')) refresh(true); }, 20000);
+}
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(true); });
+$('refreshBtn').onclick = function(){ refresh(false).then(function(){ toast('최신 재고로 바꿨어요'); }); };
+
+// ---------- 화면 그리기 ----------
+// 수량 색: 0 빨강, 1 주황, 2 이상 초록
+function qc(q){ return q <= 0 ? 'c0' : (q < 2 ? 'c1' : 'c2'); }
+function isZero(it){ return it.q[0] <= 0 || it.q[1] <= 0; }
+function isOne(it){ return it.q[0] < 2 || it.q[1] < 2; }
+function isLow(it){ return isOne(it) || (it.min!==null && (it.q[0] <= it.min || it.q[1] <= it.min)); }
+function renderRecent(rows){
+  var el=$('recent');
+  var lines = rows.slice(0, 3).map(function(l){
+    var what = l.store==='-' ? esc(l.note) : esc(l.store.replace('기네스하우스','기네스').replace('베이비기네스','베이비'))+' '+esc(l.note)+' → '+esc(l.after);
+    return '<div class="r"><span class="t">'+esc(l.time)+'</span><b>'+esc(l.who)+'</b> · '+esc(l.item)+' '+what+'</div>';
+  }).join('') || '<div class="r">최근 수정 기록이 없어요</div>';
+  el.innerHTML = '<div class="lines">'+lines+'</div><button class="logbtn" id="logBtn">로그기록</button>';
+  $('logBtn').onclick = openLogs;
+}
+function render(){
+  var d=S.data; if(!d) return;
+  $('chips').innerHTML = FILTERS.map(function(f){
+    var n = f==='전체'? d.items.length : f==='부족'? d.items.filter(isLow).length : d.items.filter(function(i){return i.cat===f;}).length;
+    return '<button class="chip'+(S.filter===f?' on':'')+'" data-f="'+f+'">'+f+' '+n+'</button>';
+  }).join('');
+  var q = S.q.toLowerCase();
+  var list = d.items.filter(function(it){
+    if(S.filter==='부족' && !isLow(it)) return false;
+    if(S.filter!=='전체' && S.filter!=='부족' && it.cat!==S.filter) return false;
+    return !q || it.name.toLowerCase().indexOf(q)>=0;
+  });
+  if(S.filter==='전체' || S.filter==='부족'){   // 양주 → 맥주 → 기타 순으로 묶기 (묶음 안은 시트 순서)
+    var ord = function(c){ var k = CATS.indexOf(c); return k < 0 ? 9 : k; };
+    list = list.map(function(it, k){ return [it, k]; })
+      .sort(function(a, b){ return ord(a[0].cat) - ord(b[0].cat) || a[1] - b[1]; })
+      .map(function(x){ return x[0]; });
+  }
+  $('stCount').textContent = '품목 ' + list.length + '개';
+  var admin = S.user.role==='관리자';
+  var canMove = admin && CATS.indexOf(S.filter) >= 0 && !q;
+  var addBtn = admin ? '<button class="addrow" data-a="add">＋ 새 품목 추가</button>' : '';
+  if(!list.length){ $('list').innerHTML='<div class="empty">표시할 품목이 없어요</div>'+addBtn; return; }
+  $('list').innerHTML = list.map(function(it, li){
+    var idx = d.items.indexOf(it);
+    var cells = [0,1].map(function(s){
+      return '<div class="qbox'+(d.canEdit[s]?'':' ro')+' '+qc(it.q[s])+'" id="qb'+idx+'_'+s+'">'+
+        '<button class="pm" data-a="minus" data-i="'+idx+'" data-s="'+s+'">−</button>'+
+        '<span class="q" data-a="set" data-i="'+idx+'" data-s="'+s+'">'+fmt(it.q[s])+'</span>'+
+        '<button class="pm" data-a="plus" data-i="'+idx+'" data-s="'+s+'">+</button></div>';
+    }).join('');
+    return (admin?'<div class="swrap"><div class="del">← 밀어서 삭제</div>':'<div class="swrap">')+'<div class="item" data-sw="'+idx+'"><div data-a="info" data-i="'+idx+'">'+
+      '<div class="name'+(isZero(it)?' zero':(isOne(it)?' one':''))+'">'+esc(it.name)+'</div>'+
+      '<div class="meta"><span class="tag">'+esc(it.cat)+'</span>합계 <b class="total">'+fmt(it.q[0]+it.q[1])+'</b> '+esc(it.unit)+'</div>'+
+      '</div>'+cells+
+      (admin ? '<div class="handle'+(canMove?'':' off')+'" data-h="'+idx+'">≡</div>' : '')+
+      '</div></div>';
+  }).join('') + addBtn;
+}
+$('chips').onclick = function(e){ var f=e.target.closest('[data-f]'); if(f){ S.filter=f.dataset.f; render(); } };
+$('search').oninput = function(){ S.q=this.value.trim(); render(); };
+
+// ---------- 왼쪽으로 밀어서 삭제 (관리자만) ----------
+var SW = null;
+$('list').addEventListener('pointerdown', function(e){
+  if(!S.user || S.user.role!=='관리자') return;
+  var row = e.target.closest('.item'); if(!row || e.target.closest('button') || e.target.closest('.handle')) return;
+  SW = { row: row, x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId };
+});
+$('list').addEventListener('pointermove', function(e){
+  if(!SW || e.pointerId!==SW.id) return;
+  var dx = e.clientX - SW.x, dy = e.clientY - SW.y;
+  if(!SW.on){
+    if(Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ SW = null; return; } // 세로 스크롤
+    if(dx < -12 && Math.abs(dx) > Math.abs(dy)){ SW.on = true; SW.row.classList.add('drag'); try{ SW.row.setPointerCapture(e.pointerId); }catch(_){} }
+    else return;
+  }
+  SW.dx = Math.min(0, dx);
+  SW.row.style.transform = 'translateX(' + SW.dx + 'px)';
+});
+function swEnd(){
+  if(!SW) return;
+  var sw = SW; SW = null;
+  sw.row.classList.remove('drag');
+  if(!sw.on) return;
+  S.swiped = Date.now();
+  var w = sw.row.offsetWidth;
+  if(sw.dx < -Math.min(120, w * 0.35)){
+    sw.row.style.transform = 'translateX(-' + w + 'px)';
+    confirmDelete(S.data.items[+sw.row.dataset.sw], sw.row);
+  } else sw.row.style.transform = '';
+}
+$('list').addEventListener('pointerup', swEnd);
+$('list').addEventListener('pointercancel', swEnd);
+
+function confirmDelete(it, row){
+  openModal('<h3>품목 삭제</h3><div class="log"><b class="danger">'+esc(it.name)+'</b> 을(를) 목록에서 지울까요?<br><small>두 매장 수량도 함께 지워지고, 기록 탭에 남아요.</small></div>'+
+    '<div class="btns"><button id="cBtn">취소</button><button class="primary" id="okBtn" style="background:var(--red);color:#fff">삭제</button></div>');
+  var undo = function(){ closeModal(); row.style.transform=''; };
+  $('cBtn').onclick = undo;
+  $('modal').onclick = function(e){ if(e.target===this){ undo(); $('modal').onclick = function(e){ if(e.target===this) closeModal(); }; } };
+  $('okBtn').onclick = function(){
+    this.disabled = true;
+    api('deleteItem', S.name, S.pin, it.row, it.name).then(function(){
+      closeModal(); toast(it.name + ' 삭제했어요'); refresh();
+    }).catch(function(e){ toast(e); undo(); });
+  };
+}
+
+$('list').onclick = function(e){
+  if(S.swiped && Date.now() - S.swiped < 400) return; // 밀기 직후 눌림 방지
+  var el = e.target.closest('[data-a]'); if(!el || el.disabled) return;
+  var it = S.data.items[+el.dataset.i], s = +el.dataset.s, a = el.dataset.a;
+  if(a==='add') return openEdit(null);
+  if(a==='info') return openInfo(it);
+  if(!S.data.canEdit[s]){ if(a==='set') toast(S.data.stores[s]+' 수정 권한이 없어요'); return; }
+  if(a==='plus') return change(it, s, +1, null);
+  if(a==='minus') return change(it, s, -1, null);
+  if(a==='set') return openSet(it, s);
+};
+
+function change(it, s, delta, setTo){
+  var before = it.q[s];
+  var after = setTo!==null ? Number(setTo) : Math.max(0, before + delta);
+  if(after===before) return;
+  it.q[s] = after; S.busy++; render();
+  var box = $('qb'+S.data.items.indexOf(it)+'_'+s); if(box) box.classList.add('saving');
+  api('changeQty', S.name, S.pin, it.row, it.name, s, delta, setTo).then(function(r){
+    it.q[s] = r.q;
+  }).catch(function(e){
+    it.q[s] = before; toast(e);
+  }).then(function(){ S.busy--; render(); refresh(true); });
+}
+
+// ---------- 순서 바꾸기: ≡ 를 누른 채 위아래로 끌기 (아이폰 목록처럼) ----------
+var DG = null;
+$('list').addEventListener('pointerdown', function(e){
+  var h = e.target.closest('.handle'); if(!h) return;
+  e.preventDefault();
+  if(h.classList.contains('off')) return toast('순서는 양주·맥주·기타 탭에서 바꿀 수 있어요');
+  var wraps = Array.prototype.slice.call($('list').querySelectorAll('.swrap'));
+  var wrap = h.closest('.swrap'), from = wraps.indexOf(wrap);
+  var rects = wraps.map(function(w){ var r = w.getBoundingClientRect(); return { top: r.top + window.scrollY, h: r.height }; });
+  var gap = wraps.length > 1 ? rects[1].top - rects[0].top - rects[0].h : 7;
+  var idxs = wraps.map(function(w){ return +w.querySelector('.handle').dataset.h; });
+  DG = { idxs: idxs, wraps: wraps, wrap: wrap, from: from, to: from, rects: rects, step: rects[from].h + gap,
+         y0: e.clientY + window.scrollY, id: e.pointerId, idx: +h.dataset.h };
+  try{ h.setPointerCapture(e.pointerId); }catch(_){}
+  wrap.classList.add('lift'); document.body.classList.add('dragging');
+  wraps.forEach(function(w){ if(w!==wrap) w.classList.add('shift'); });
+  if(navigator.vibrate) navigator.vibrate(15);
+});
+$('list').addEventListener('pointermove', function(e){
+  if(!DG || e.pointerId!==DG.id) return;
+  e.preventDefault();
+  // 화면 끝으로 끌면 자동 스크롤
+  if(e.clientY < 90) window.scrollBy(0, -12); else if(e.clientY > window.innerHeight - 80) window.scrollBy(0, 12);
+  var dy = e.clientY + window.scrollY - DG.y0;
+  DG.wrap.style.transform = 'translateY(' + dy + 'px)';
+  var r = DG.rects[DG.from], c = r.top + r.h/2 + dy, to = DG.from;
+  for(var k = 0; k < DG.rects.length; k++){
+    var m = DG.rects[k].top + DG.rects[k].h/2;
+    if(k > DG.from && c > m) to = k;
+    if(k < DG.from && c < m && to === DG.from) to = k;
+  }
+  DG.to = to;
+  DG.wraps.forEach(function(w, k){
+    if(w === DG.wrap) return;
+    var t = 0;
+    if(DG.from < to && k > DG.from && k <= to) t = -DG.step;
+    if(to < DG.from && k >= to && k < DG.from) t = DG.step;
+    w.style.transform = t ? 'translateY(' + t + 'px)' : '';
+  });
+});
+function dgEnd(){
+  if(!DG) return;
+  var d = DG; DG = null;
+  document.body.classList.remove('dragging');
+  d.wraps.forEach(function(w){ w.style.transform=''; w.classList.remove('shift','lift'); });
+  S.swiped = Date.now();
+  if(d.to === d.from) return;
+  var arr = S.data.items, a = d.idxs[d.from], b = d.idxs[d.to], it = arr[a], target = arr[b];
+  var rows = arr.map(function(x){ return x.row; });          // 줄 번호는 자리에 고정
+  arr.splice(a, 1); arr.splice(b, 0, it);
+  arr.forEach(function(x, k){ x.row = rows[k]; });
+  var fromRow = rows[a], toRow = rows[b];
+  S.busy++; render();
+  api('reorderItem', S.name, S.pin, fromRow, it.name, toRow, target.name)
+    .catch(function(e){ toast(e); })
+    .then(function(){ S.busy = Math.max(0, S.busy-1); refresh(true); });
+}
+$('list').addEventListener('pointerup', dgEnd);
+$('list').addEventListener('pointercancel', dgEnd);
+
+// ---------- 모달 ----------
+function openModal(html){ $('sheet').innerHTML=html; $('modal').classList.remove('hide'); }
+function closeModal(){ $('modal').classList.add('hide'); }
+$('modal').onclick = function(e){ if(e.target===this) closeModal(); };
+
+function openSet(it, s){
+  openModal('<h3>'+esc(it.name)+'</h3><label>'+esc(S.data.stores[s])+' 수량 직접 입력 ('+esc(it.unit||'개')+')</label>'+
+    '<input id="setVal" type="number" inputmode="decimal" step="0.5" min="0" value="'+it.q[s]+'">'+
+    '<div class="btns"><button id="cBtn">취소</button><button class="primary" id="okBtn">저장</button></div>');
+  var inp=$('setVal'); inp.focus(); inp.select();
+  $('cBtn').onclick=closeModal;
+  $('okBtn').onclick=function(){
+    var v=inp.value.trim(); if(v===''||isNaN(+v)||+v<0){ toast('0 이상의 숫자를 넣어주세요'); return; }
+    closeModal(); change(it, s, 0, +v);
+  };
+}
+
+function openInfo(it){
+  var admin = S.user.role==='관리자';
+  var h = '<h3>'+esc(it.name)+'</h3>'+
+    '<div class="log">분류: '+esc(it.cat)+' · 단위: '+esc(it.unit||'-')+' · 부족기준: '+(it.min===null?'없음':fmt(it.min))+'</div>'+
+    '<div class="log">'+esc(S.data.stores[0])+' <b>'+fmt(it.q[0])+'</b> · '+esc(S.data.stores[1])+' <b>'+fmt(it.q[1])+'</b> · 합계 <b>'+fmt(it.q[0]+it.q[1])+'</b></div>'+
+    '<div class="log"><small>마지막 수정: '+esc(it.updated||'-')+' '+esc(it.by)+'</small></div>';
+  h += '<div class="btns">'+(admin?'<button id="edBtn">품목 수정</button>':'')+'<button id="cBtn">닫기</button></div>';
+  openModal(h);
+  $('cBtn').onclick=closeModal;
+  if(admin) $('edBtn').onclick=function(){ openEdit(it); };
+}
+
+function openEdit(it){
+  var isNew = !it;
+  it = it || {cat:'양주', name:'', unit:'병', min:2};
+  var opts = ['양주','맥주','기타'].map(function(c){return '<option'+(c===it.cat?' selected':'')+'>'+c+'</option>';}).join('');
+  openModal('<h3>'+(isNew?'새 품목 추가':'품목 수정')+'</h3>'+
+    '<div class="row"><div><label>분류</label><select id="fCat">'+opts+'</select></div><div><label>단위</label><input id="fUnit" value="'+esc(it.unit)+'" placeholder="병, 캔, 케그"></div></div>'+
+    '<div style="margin-bottom:10px"><label>품목명</label><input id="fName" value="'+esc(it.name)+'" placeholder="예: 발베니 12년"></div>'+
+    '<div style="margin-bottom:10px"><label>부족기준 (이 수량 이하면 "부족" 탭에 표시)</label><input id="fMin" type="number" inputmode="decimal" value="'+(it.min===null?'':it.min)+'"></div>'+
+    '<div class="btns"><button id="cBtn">취소</button><button class="primary" id="okBtn">저장</button></div>'+
+    (isNew?'':'<div class="btns"><button class="danger" id="delBtn">이 품목 삭제</button></div>'));
+  $('cBtn').onclick=closeModal;
+  var orig = [it.cat, it.name, it.unit||'', it.min===null?'':String(it.min)].join('|');
+  var read = function(){ return {cat:$('fCat').value, name:$('fName').value.trim(), unit:$('fUnit').value.trim(), min:$('fMin').value.trim()}; };
+  var ready = function(){
+    var p = read();
+    return !!p.name && (isNew || [p.cat, p.name, p.unit, p.min].join('|') !== orig);
+  };
+  var paint = function(){ $('okBtn').classList.toggle('dim', !ready()); };
+  ['fCat','fName','fUnit','fMin'].forEach(function(id){
+    $(id).addEventListener('input', paint); $(id).addEventListener('change', paint); $(id).addEventListener('keyup', paint);
+  });
+  paint();
+  $('okBtn').onclick=function(){
+    var payload = read();
+    if(!payload.name){ toast('품목명을 입력해주세요'); return; }
+    if(!ready()){ toast('바뀐 내용이 없어요'); return; }
+    if(!isNew){ payload.row=it.row; payload.oldName=it.name; }
+    var btn=this; btn.disabled=true; btn.textContent='저장 중…';
+    api('saveItem', S.name, S.pin, payload).then(function(){ closeModal(); toast('저장했어요'); refresh(); })
+      .catch(function(e){ toast(e); btn.disabled=false; btn.textContent='저장'; });
+  };
+  if(!isNew) $('delBtn').onclick=function(){
+    if(this.dataset.sure!=='1'){ this.dataset.sure='1'; this.textContent='정말 삭제할까요? 한 번 더 누르세요'; return; }
+    api('deleteItem', S.name, S.pin, it.row, it.name).then(function(){ closeModal(); toast('삭제했어요'); refresh(); }).catch(toast);
+  };
+}
+
+$('menuBtn').onclick = function(){
+  var r = S.user.role;
+  openModal('<h3>메뉴</h3>'+
+    '<button class="menuitem" id="mPw">🔑 비밀번호 변경</button>'+
+    '<button class="menuitem" id="mOut">🚪 로그아웃</button>'+
+    '<div class="btns"><button id="cBtn">닫기</button></div>');
+  $('cBtn').onclick=closeModal;
+  $('mPw').onclick=openPw;
+  $('mOut').onclick=logout;
+};
+
+function openPw(){
+  var f = function(id, ph){ return '<div style="margin-bottom:10px"><label>'+ph+'</label><input id="'+id+'" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>'; };
+  openModal('<h3>비밀번호 변경</h3><div class="log" style="margin-bottom:10px">'+esc(S.user.name)+' 님의 비밀번호를 바꿔요. 숫자 4~8자리로 정해주세요.</div>'+
+    f('pwCur','지금 비밀번호')+f('pwNew','새 비밀번호 (숫자 4~8자리)')+f('pwNew2','새 비밀번호 한 번 더')+
+    '<div class="btns"><button id="cBtn">취소</button><button class="primary" id="okBtn">변경</button></div>');
+  $('cBtn').onclick=closeModal;
+  $('pwCur').focus();
+  $('okBtn').onclick=function(){
+    var cur=$('pwCur').value.trim(), n1=$('pwNew').value.trim(), n2=$('pwNew2').value.trim();
+    if(!cur) return toast('지금 비밀번호를 넣어주세요');
+    if(!/^[0-9]{4,8}$/.test(n1)) return toast('새 비밀번호는 숫자 4~8자리로 해주세요');
+    if(n1!==n2) return toast('새 비밀번호 두 개가 서로 달라요');
+    if(n1===cur) return toast('지금 비밀번호와 같아요');
+    var btn=this; btn.disabled=true; btn.textContent='바꾸는 중…';
+    api('changePin', S.name, cur, n1).then(function(){
+      S.pin = n1;
+      localStorage.setItem('gh_login', JSON.stringify({name:S.name, pin:S.pin}));
+      closeModal(); toast('비밀번호를 바꿨어요');
+    }).catch(function(e){ toast(e); btn.disabled=false; btn.textContent='변경'; });
+  };
+}
+
+function openLogs(){
+  openModal('<h3>로그기록 <small style="color:var(--muted);font-size:12px;font-weight:400">최근 300건</small></h3><div id="logs" class="empty">불러오는 중…</div><div class="btns" style="position:sticky;bottom:-18px;background:#1a1714;padding:10px 0 4px"><button id="cBtn">닫기</button></div>');
+  $('cBtn').onclick=closeModal;
+  api('getLogs', S.name, S.pin, 300).then(function(rows){
+    if(!rows.length){ $('logs').textContent='아직 기록이 없어요'; return; }
+    $('logs').className='';
+    $('logs').innerHTML = rows.map(function(l){
+      var cls = String(l.note).charAt(0)==='+' ? 'up' : (String(l.note).charAt(0)==='-' && l.note.length>1 ? 'down' : '');
+      var body = l.store==='-' ? esc(l.note) : esc(l.store)+' '+esc(l.before)+' → '+esc(l.after)+' <b class="'+cls+'">('+esc(l.note)+')</b>';
+      return '<div class="log"><b>'+esc(l.item)+'</b> '+body+'<br><small>'+esc(l.time)+' · '+esc(l.who)+'</small></div>';
+    }).join('');
+  }).catch(function(e){ $('logs').textContent=e; });
+}
+
+initLogin();
+</script>
+</body>
+</html>
