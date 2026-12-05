@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>재고 어플</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+<!-- 홈 화면 아이콘 / 앱처럼 열기 -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="재고 어플">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+
+<script>
+  // ▼▼▼ 여기에 Apps Script 웹앱 주소(…/exec 로 끝나는 주소)를 따옴표 안에 붙여넣으세요 ▼▼▼
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbysmazzWlvT4zJTh04r3jcgOueSVekJ2uWjsvAC9YwTm0b55Nqd7L_sp5sK9wpjfr4Q/exec';
+  // ▲▲▲ 이 한 줄만 바꾸면 됩니다 ▲▲▲
+</script>
+
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#f3e6c4;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  #app{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#0f0d0b}
+  #cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000;transition:opacity .3s;text-align:center;padding:24px}
+  #cover img{width:120px;height:120px;border-radius:28px}
+  #cover .msg{color:#9a8f7e;font-size:14px}
+  #cover a{display:none;margin-top:8px;background:#c9a14a;color:#111;font-weight:700;text-decoration:none;padding:13px 22px;border-radius:12px}
+  .hide{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<iframe id="app" allow="clipboard-write; vibrate" title="재고 어플"></iframe>
+<div id="cover">
+  <img src="icon-192.png" alt="">
+  <div class="msg" id="msg">불러오는 중…</div>
+  <a id="open" href="#" target="_top">직접 열기</a>
+</div>
+<script>
+  var cover = document.getElementById('cover'), msg = document.getElementById('msg'), open = document.getElementById('open');
+  if (!/^https:\/\/script\.google\.com\/macros\//.test(APP_URL)) {
+    msg.innerHTML = '아직 앱 주소가 안 들어갔어요.<br>index.html 의 APP_URL 에 웹앱 주소를 넣어주세요.';
+  } else {
+    var frame = document.getElementById('app');
+    frame.onload = function () { cover.classList.add('hide'); };
+    frame.src = APP_URL;
+    open.href = APP_URL;
+    // 10초 넘게 안 뜨면 직접 여는 버튼을 보여줌 (일부 휴대폰에서 겹쳐 띄우기가 막힐 때 대비)
+    setTimeout(function () {
+      if (!cover.classList.contains('hide')) { msg.textContent = '화면이 안 뜨면 아래 버튼을 눌러주세요.'; open.style.display = 'inline-block'; }
+    }, 10000);
+  }
+</script>
+</body>
+</html>
